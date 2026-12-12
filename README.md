@@ -7,6 +7,8 @@ direction, month and hour, and shows health advice for the predicted category.
 The model is a Random Forest trained on the UCI Beijing Multi-Site Air-Quality dataset
 (test-year accuracy 73.3%, macro F1 0.738).
 
+**Live app:** https://air-quality-predictor-fehu.streamlit.app
+
 ## Run locally
 
 ```bash
