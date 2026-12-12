@@ -9,7 +9,6 @@ import streamlit as st
 HERE = Path(__file__).parent
 meta = json.load(open(HERE / "meta.json"))
 model = joblib.load(HERE / "final_model.joblib")
-scaler = joblib.load(HERE / "scaler.joblib")
 FEATURES = meta["features_A"]
 CLASSES = meta["classes"]
 
@@ -31,8 +30,7 @@ ADVICE = [
 def build_row(values: dict) -> pd.DataFrame:
     row = pd.DataFrame(0.0, index=[0], columns=FEATURES)
     for col in meta["scale_cols"]:
-        row[col] = values[col]
-    row[meta["scale_cols"]] = scaler.transform(row[meta["scale_cols"]])
+        row[col] = float(values[col])
     row[f"station_{values['station']}"] = 1.0
     row[f"wd_{values['wd']}"] = 1.0
     row[f"season_{SEASON[int(values['month'])]}"] = 1.0
@@ -41,8 +39,8 @@ def build_row(values: dict) -> pd.DataFrame:
 
 def predict(values: dict):
     row = build_row(values)
-    label = int(model.predict(row.to_numpy(np.float32))[0])
-    proba = model.predict_proba(row.to_numpy(np.float32))[0] if hasattr(model, "predict_proba") else None
+    label = int(model.predict(row.astype(np.float32))[0])
+    proba = model.predict_proba(row.astype(np.float32))[0] if hasattr(model, "predict_proba") else None
     return label, proba
 
 
